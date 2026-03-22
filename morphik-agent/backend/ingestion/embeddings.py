@@ -1,13 +1,14 @@
 """
 Embedding generation.
 
-Text chunks  → litellm.embedding()  → float vector
+Text chunks  → sentence-transformers (local, no API key needed)
 Image chunks → vision LLM describes the page → embed the description
               (ColPali-style: understand visual content, not just OCR)
 """
 import base64
 import io
 import asyncio
+from functools import lru_cache
 from typing import Optional
 
 import litellm
@@ -18,14 +19,17 @@ from config import get_settings
 settings = get_settings()
 
 
+@lru_cache(maxsize=1)
+def _get_encoder():
+    from sentence_transformers import SentenceTransformer
+    return SentenceTransformer("all-MiniLM-L6-v2")  # 384-dim, fast, local
+
+
 async def embed_text(text: str) -> list[float]:
-    """Embed a text string and return a float vector."""
-    response = await asyncio.to_thread(
-        litellm.embedding,
-        model=settings.embedding_model,
-        input=[text],
-    )
-    return response.data[0]["embedding"]
+    """Embed using local sentence-transformers model (no API key needed)."""
+    encoder = _get_encoder()
+    vec = await asyncio.to_thread(encoder.encode, text, normalize_embeddings=True)
+    return vec.tolist()
 
 
 async def describe_image(image_b64: str, media_type: str = "image/png") -> str:

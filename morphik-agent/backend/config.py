@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     openai_api_key: str = ""
     llm_model: str = "anthropic/claude-opus-4-6"
-    embedding_model: str = "text-embedding-3-small"
+    embedding_model: str = "local/all-MiniLM-L6-v2"  # local, no API key needed
 
     # DB / Redis
     database_url: str = "postgresql+asyncpg://morphik:morphik@localhost:5432/morphik"
@@ -25,8 +25,8 @@ class Settings(BaseSettings):
     # Agent
     agent_max_iterations: int = 10
 
-    # Embedding dimensions (text-embedding-3-small = 1536)
-    embedding_dim: int = 1536
+    # Embedding dimensions (all-MiniLM-L6-v2 = 384)
+    embedding_dim: int = 384
 
     class Config:
         env_file = ".env"
